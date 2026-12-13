@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getCartToken } from '@/lib/get-cart-token';
+import { CartLine } from '@/lib/cart-line';
 
 export interface CartItemDTO {
     id: number;
@@ -49,6 +50,7 @@ interface CartState {
     removeCartItem: (id: number) => Promise<void>;
     updateCartItem: (id: number, values: { productItemId?: number; ingredients?: number[]; quantity?: number }) => Promise<void>;
     clearCart: () => void;
+    removeAllCartItems: () => Promise<void>;
 }
 
 export const useCartStore = create<CartState>((set, get) => ({
@@ -59,6 +61,13 @@ export const useCartStore = create<CartState>((set, get) => ({
     totalAmount: 0,
 
     clearCart: () => set({ items: [], totalAmount: 0 }),
+
+    // shortcut: one DELETE per item (no bulk endpoint), add DELETE /api/cart if carts get large
+    removeAllCartItems: async () => {
+        for (const item of get().items) {
+            await get().removeCartItem(item.id);
+        }
+    },
 
     fetchCart: async () => {
         try {
@@ -128,10 +137,9 @@ export const useCartStore = create<CartState>((set, get) => ({
             // Optimistic update
             const removedItem = prevItems.find(item => item.id === id);
             if (removedItem) {
-                const itemPrice = removedItem.productItem.price + (removedItem.ingredients?.reduce((acc, ing) => acc + ing.price, 0) || 0);
                 set({
                     items: prevItems.filter(item => item.id !== id),
-                    totalAmount: prevTotal - (itemPrice * removedItem.quantity)
+                    totalAmount: prevTotal - new CartLine(removedItem).totalPrice
                 });
             }
 
@@ -171,12 +179,7 @@ export const useCartStore = create<CartState>((set, get) => ({
                 return item;
             });
 
-            const newTotal = updatedItems.reduce((acc, item) => {
-                const ingredientsPrice = item.ingredients.reduce((sum, ing) => sum + ing.price, 0);
-                return acc + (item.productItem.price + ingredientsPrice) * item.quantity;
-            }, 0);
-
-            set({ items: updatedItems, totalAmount: newTotal });
+            set({ items: updatedItems, totalAmount: CartLine.total(updatedItems) });
 
             const response = await fetch(`/api/cart-items/${id}`, {
                 method: 'PATCH',

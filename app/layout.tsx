@@ -1,15 +1,15 @@
 import React from 'react';
 import './globals.css';
+import './react-pizza.css';
 import { Nunito } from 'next/font/google';
 import { Header } from "@/components/shared/header";
 
 const nunito = Nunito({
-    subsets: ['cyrillic'],
+    subsets: ['latin'],
     variable: '--font-nunito',
-    weight: ['400', '500', '600', '700', '800', '900'],
+    weight: ['300', '400', '500', '600', '700', '800', '900'],
 });
 
-import { Toaster } from 'react-hot-toast';
 import { Providers } from '@/components/shared/providers';
 
 export default function RootLayout({
@@ -21,10 +21,10 @@ export default function RootLayout({
         <html className={nunito.variable} lang="en" suppressHydrationWarning>
             <head>
                 <link data-rh="true" rel="icon" href="/logo.png" />
-                <title></title>
+                <title>React Pizza</title>
             </head>
             <body suppressHydrationWarning>
-                <main>
+                <main className="wrapper">
                     <Providers>
                         <Header />
                         {children}

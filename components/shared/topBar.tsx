@@ -13,11 +13,11 @@ type PropsType = {
 }
 export const TopBar: React.FC<PropsType> = ({ categories, className }) => {
     return (
-        <div className={cn('sticky top-0 bg-white/70 backdrop-blur-md z-20 shadow-lg shadow-black/5', className)}>
-            <Container className="flex items-center justify-between h-[50px] gap-4">
-                <div className="flex items-center gap-4 flex-1">
+        <div className={cn('sticky top-0 bg-white z-20 py-5', className)}>
+            <Container className="content__top gap-4">
+                <div className="flex items-center gap-[10px] min-w-0">
+                    <Categories items={categories || []} />
                     <PizzaOptionsModal />
-                    <Categories items={categories || []} className="bg-transparent p-0" />
                 </div>
                 <SortPopup />
             </Container>

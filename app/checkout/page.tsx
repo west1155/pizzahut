@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useAuthModal } from '@/components/store/auth-modal';
+import { CartLine } from '@/lib/cart-line';
 
 export default function CheckoutPage() {
     const router = useRouter();
@@ -95,15 +96,15 @@ export default function CheckoutPage() {
                                 >
                                     <div className="flex flex-col gap-5">
                                         {items.map((item) => {
-                                            const unitPrice = item.productItem.price + item.ingredients.reduce((acc, ing) => acc + ing.price, 0);
+                                            const line = new CartLine(item);
                                             return (
                                                 <CheckoutItem
                                                     key={item.id}
-                                                    imageUrl={item.productItem.product.imageUrl}
-                                                    details={item.productItem.size ? `${item.productItem.size} cm, ${item.productItem.pizzaType === 1 ? 'traditional' : 'thin'} dough` : ''}
-                                                    name={item.productItem.product.name}
-                                                    price={unitPrice * item.quantity}
-                                                    quantity={item.quantity}
+                                                    imageUrl={line.imageUrl}
+                                                    details={line.details}
+                                                    name={line.name}
+                                                    price={line.totalPrice}
+                                                    quantity={line.quantity}
                                                     onClickCountButton={(type: 'plus' | 'minus') => onClickCountButton(item.id, item.quantity, type)}
                                                     onClickRemove={() => {
                                                         removeCartItem(item.id);

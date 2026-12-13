@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Button } from '@/components/ui';
 import { Filters } from '../filters';
 import { Settings2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,17 +20,16 @@ export const PizzaOptionsModal: React.FC<Props> = ({ className }) => {
 
     return (
         <div className={cn('relative', className)} ref={ref}>
-            <Button
-                variant="outline"
+            <button
                 className={cn(
-                    "flex items-center gap-2 h-8 px-4 text-xs font-bold transition-all duration-200",
-                    open && "bg-gray-50 border-orange-500 text-orange-500"
+                    "flex items-center gap-2 whitespace-nowrap font-bold rounded-[30px] px-[30px] py-[13px] transition-colors",
+                    open ? "bg-[#282828] text-white" : "bg-[#f9f9f9] hover:bg-[#f4f4f4]"
                 )}
                 onClick={() => setOpen(!open)}
             >
                 <Settings2 size={16} />
-                Pizza options
-            </Button>
+                Filters
+            </button>
 
             <div className={cn(
                 "absolute top-10 left-0 z-50 w-[350px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 transition-all duration-300 origin-top-left",

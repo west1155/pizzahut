@@ -1,8 +1,7 @@
-import React, { Suspense } from "react";
+import React from "react";
 
-import { Title } from "@/components/shared/title";
 import { Container } from "@/components/shared/container";
-import { ProductsListGroup, PizzaOptionsModal, TopBar, Categories, DeliveryInfo, MysteryShopperBanner } from "@/components/shared";
+import { ProductsListGroup, TopBar } from "@/components/shared";
 import ScrollToTopButton from "@/components/ui/scroll_up_button";
 import { prisma } from "@/prisma/prisma-client";
 
@@ -61,36 +60,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         }),
     }));
 
+    const visibleCategories = sortedCategories.filter((category) => category.products.length > 0);
+
     return <>
         <ScrollToTopButton />
-        <Container className="mt-10">
-            <Title size="lg" text="Menu:" className='font-bold' />
-
+        <TopBar categories={visibleCategories} className="mt-10" />
+        <Container className="content">
+            {visibleCategories.map((category) => (
+                <ProductsListGroup
+                    key={category.id}
+                    title={category.name}
+                    products={category.products.map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        price: p.items[0]?.price || 0,
+                        imgURL: p.imageUrl,
+                        items: p.items,
+                        categoryName: category.name,
+                        ingredients: p.ingredients,
+                    }))}
+                    categoryId={category.id}
+                />
+            ))}
         </Container>
-        <TopBar categories={sortedCategories.filter((category) => category.products.length > 0)} />
-        <Container className="pb-14 mt-10">
-            <div className="flex flex-col gap-16">
-                {sortedCategories.length > 0 && sortedCategories
-                    .filter((category) => category.products.length > 0)
-                    .map((category) => (
-                        <ProductsListGroup
-                            key={category.id}
-                            title={category.name}
-                            products={category.products.map(p => ({
-                                id: p.id,
-                                name: p.name,
-                                price: p.items[0]?.price || 0,
-                                imgURL: p.imageUrl,
-                                items: p.items,
-                                categoryName: category.name,
-                                ingredients: p.ingredients,
-                            }))}
-                            categoryId={category.id}
-                        />
-                    ))}
-            </div>
-        </Container>
-        <DeliveryInfo />
-        <MysteryShopperBanner />
     </>
 }

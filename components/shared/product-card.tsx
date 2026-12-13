@@ -1,13 +1,13 @@
+'use client';
 
 import React from 'react';
-import { Plus } from "lucide-react";
-import { Title } from "./title";
-import { Button } from "../ui";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
-
+import { useShallow } from 'zustand/react/shallow';
+import toast from 'react-hot-toast';
 
 import { ChooseProductModal } from './modals/choose-product-modal';
+import { AddIcon } from './icons';
+import { useCartStore } from '@/components/store/cart';
+import { DOUGH_TYPES } from '@/lib/cart-line';
 
 import { Ingredient, ProductItem } from "@prisma/client";
 
@@ -22,45 +22,72 @@ export type ProductType = {
     ingredients?: Ingredient[];
 }
 
-export const ProductCard: React.FC<ProductType> = ({ id, name, price, imgURL, items, categoryName, ingredients, className }) => {
+const unique = (values: (number | null)[]) =>
+    [...new Set(values.filter((v): v is number => v !== null))].sort((a, b) => a - b);
+
+export const ProductCard: React.FC<ProductType> = ({ id, name, price, imgURL, items = [], categoryName, ingredients }) => {
     const [openModal, setOpenModal] = React.useState(false);
+    const [dough, setDough] = React.useState(items[0]?.pizzaType ?? null);
+    const [size, setSize] = React.useState(items[0]?.size ?? null);
+    const [addCartItem, cartItems] = useCartStore(useShallow((state) => [state.addCartItem, state.items]));
+
+    const doughTypes = unique(items.map((i) => i.pizzaType));
+    const sizes = unique(items.map((i) => i.size));
+    // Fall back to any item of the chosen size when the exact dough/size combo isn't sold.
+    const selected = items.find((i) => i.pizzaType === dough && i.size === size)
+        ?? items.find((i) => i.size === size)
+        ?? items[0];
+
+    const addedCount = cartItems
+        .filter((item) => item.productItem.product.id === id)
+        .reduce((sum, item) => sum + item.quantity, 0);
+
+    const onClickAdd = async () => {
+        if (!selected) return;
+        await addCartItem({ productItemId: selected.id, ingredients: [] });
+        toast.success(`${name} added to cart!`);
+    };
 
     return (
-        <div className={className}>
-            <div
-                className={cn('border border-gray-500-100 rounded-2xl p-4 hover:shadow-md transition-all duration-200 cursor-pointer h-full')}
-                onClick={() => setOpenModal(true)}>
-                <div className={'flex justify-center p-6 bg-[#FEF3E2] rounded-lg h-65 group'}>
-                    {imgURL ? (
-                        <Image
-                            src={imgURL}
-                            alt={name}
-                            width={215}
-                            height={215}
-                            className="object-contain transition-all duration-300 group-hover:scale-105
-                                    group-hover:-translate-y-1
-                                    group-active:scale-95
-                                    group-active:translate-y-0"
-                        />
-                    ) : (
-                        <div className="w-[215px] h-[215px] bg-gray-200 flex items-center justify-center rounded-lg">
-                            <span className="text-gray-400">No Image</span>
-                        </div>
-                    )}
+        <div className="pizza-block-wrapper">
+            <div className="pizza-block">
+                <div onClick={() => setOpenModal(true)}>
+                    <img className="pizza-block__image" src={imgURL} alt={name} />
+                    <h4 className="pizza-block__title">{name}</h4>
                 </div>
-                <Title text={name} size={'sm'} className={'mb-1 mt-3 font-bold'} />
-                <p className={'text-sm text-gray-400'}>
-                    chicken, cheese, tomato sauce
-                </p>
-                <div className={'flex flex-wrap justify-between items-center mt-4 gap-2'}>
-                    <span className={'text-[20px] whitespace-nowrap'}>
-                        from <b>{price} £ </b>
-                    </span>
-                    <Button variant="secondary"
-                        className="text-base font-bold bg-[#FEF3E2] text-orange-500 hover:bg-[#FEEBC8] transition-colors">
-                        <Plus className={'w-5 h-5 mr-1'} />
-                        Add to cart
-                    </Button>
+
+                {(doughTypes.length > 0 || sizes.length > 0) && (
+                    <div className="pizza-block__selector">
+                        {doughTypes.length > 0 && (
+                            <ul>
+                                {doughTypes.map((type) => (
+                                    <li key={type} onClick={() => setDough(type)}
+                                        className={selected?.pizzaType === type ? 'active' : ''}>
+                                        {DOUGH_TYPES[type]}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {sizes.length > 0 && (
+                            <ul>
+                                {sizes.map((s) => (
+                                    <li key={s} onClick={() => setSize(s)}
+                                        className={selected?.size === s ? 'active' : ''}>
+                                        {s} cm.
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                )}
+
+                <div className="pizza-block__bottom">
+                    <div className="pizza-block__price">{selected?.price ?? price} £</div>
+                    <button onClick={onClickAdd} className="button button--outline button--add">
+                        <AddIcon />
+                        <span>Add</span>
+                        {addedCount > 0 && <i>{addedCount}</i>}
+                    </button>
                 </div>
             </div>
 

@@ -1,8 +1,8 @@
 'use client'
 
 import React from "react";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { User, LogOut } from "lucide-react";
 import { Container } from "./container";
 import { Button } from "../ui/button";
@@ -13,19 +13,25 @@ import { useSession, signOut } from "next-auth/react";
 
 import { useAuthModal } from "../store/auth-modal";
 import { useCartStore } from "../store/cart";
+import { removeCartToken } from "@/lib/get-cart-token";
 
-interface Props {
-    hasSearch?: boolean;
-    hasCart?: boolean;
-    className?: string;
-}
-
-export const Header: React.FC<Props> = ({ className, hasSearch = true, hasCart = true }) => {
+export const Header: React.FC = () => {
     const { isOpen, onOpen, onClose } = useAuthModal();
+    const fetchCart = useCartStore((state) => state.fetchCart);
     const clearCart = useCartStore((state) => state.clearCart);
     const { data: session, status } = useSession();
-    const loading = status === "loading";
+    const isCartPage = usePathname() === '/cart';
     const user = session?.user;
+
+    // Lives in the header (always mounted) so the cart is loaded on every page, including /cart.
+    React.useEffect(() => {
+        if (status === 'authenticated') {
+            fetchCart();
+        } else if (status === 'unauthenticated') {
+            removeCartToken();
+            clearCart();
+        }
+    }, [fetchCart, clearCart, status]);
 
     const onLogout = async () => {
         await signOut();
@@ -33,14 +39,19 @@ export const Header: React.FC<Props> = ({ className, hasSearch = true, hasCart =
     };
 
     return (
-        <header className={cn('border border-b-gray-100', className)}>
-            <Container className={cn('flex items-center gap-3 py-8 px-6')}>
-                <Image src='/logo.png' width={35} height={35} alt="Logo" />
-                <div>
-                    <h1 className={'text-2xl uppercase font-black'}>PizzaHut</h1>
-                    <p className={'text-sm text-gray-400 leading-3'}>Order your favourite pizza</p>
-                </div>
-                {hasSearch && <SearchInput className={'flex-1 mx-3'} />}
+        <header className="header">
+            <Container className="header__inner">
+                <Link href="/">
+                    <div className="header__logo">
+                        <img width="38" src="/pizza-logo.svg" alt="Pizza logo" />
+                        <div>
+                            <h1>React Pizza</h1>
+                            <p>The most reactive pizza</p>
+                        </div>
+                    </div>
+                </Link>
+
+                {!isCartPage && <SearchInput className="max-w-[400px]" />}
 
                 <div className="flex items-center gap-3">
                     <AuthModal open={isOpen} onClose={onClose} />
@@ -48,28 +59,27 @@ export const Header: React.FC<Props> = ({ className, hasSearch = true, hasCart =
                     {!user ? (
                         <Button
                             onClick={onOpen}
-                            variant={'outline'}
-                            className={'flex items-center gap-1'}
-                            loading={loading}
+                            variant="outline"
+                            className="flex items-center gap-1 rounded-[30px] h-[49px] px-6 font-semibold"
+                            loading={status === "loading"}
                         >
                             <User size={16} />
                             Sign In
                         </Button>
                     ) : (
-                        <div className="flex items-center gap-3">
-                            <Button variant="ghost" className="flex items-center gap-2">
+                        <div className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 font-semibold">
                                 <User size={16} />
                                 {user.name || user.email?.split('@')[0]}
-                            </Button>
-                            <Button variant="outline" size="icon" onClick={onLogout}>
+                            </span>
+                            <Button variant="outline" size="icon" className="rounded-full" onClick={onLogout} aria-label="Log out">
                                 <LogOut size={16} />
                             </Button>
                         </div>
                     )}
 
-                    {hasCart && <CartButton />}
+                    {!isCartPage && <CartButton />}
                 </div>
-
             </Container>
         </header>
     )
