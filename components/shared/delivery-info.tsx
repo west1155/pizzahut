@@ -18,7 +18,7 @@ export const DeliveryInfo: React.FC<Props> = ({ className }) => {
                     <div className="flex flex-col gap-4">
                         <Title text="60 MINUTES OR FREE PIZZA" size="xs" className="text-orange-500 font-bold tracking-wider" />
                         <p className="text-gray-600 leading-relaxed text-sm">
-                            If we don't deliver within 60 minutes, you will receive a coupon for a free large pizza.
+                            If we don&apos;t deliver within 60 minutes, you will receive a coupon for a free large pizza.
                             It can be added to one of your next orders.
                         </p>
                         <p className="text-gray-400 text-xs mt-auto italic">

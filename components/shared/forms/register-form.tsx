@@ -58,9 +58,9 @@ export const RegisterForm: React.FC<Props> = ({ onSuccess, onSwitchToLogin }) =>
 
             toast.success('Registration successful!', { icon: '✅' });
             onSuccess?.(data.fullName);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Error [REGISTER]', error);
-            toast.error(error.message || 'Registration failed. Please try again.');
+            toast.error((error as Error).message || 'Registration failed. Please try again.');
         }
     };
 

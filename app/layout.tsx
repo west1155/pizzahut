@@ -18,12 +18,12 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html className={nunito.variable} lang="en">
+        <html className={nunito.variable} lang="en" suppressHydrationWarning>
             <head>
                 <link data-rh="true" rel="icon" href="/logo.png" />
                 <title></title>
             </head>
-            <body>
+            <body suppressHydrationWarning>
                 <main>
                     <Providers>
                         <Header />

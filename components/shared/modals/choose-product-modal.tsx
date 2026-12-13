@@ -18,8 +18,10 @@ interface Props {
         id: number;
         name: string;
         imgURL: string;
-        items?: any[]; // Using any or a more relaxed type to avoid Prisma strictness
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        items?: any[];
         categoryName?: string;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ingredients?: any[];
     };
     open: boolean;

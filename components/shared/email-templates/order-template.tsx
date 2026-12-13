@@ -3,7 +3,7 @@ import React from 'react';
 interface Props {
     orderId: number;
     totalAmount: number;
-    items: any[];
+    items: { id: number; productItem: { product: { name: string }; price: number }; quantity: number }[];
 }
 
 export const OrderTemplate: React.FC<Props> = ({ orderId, totalAmount, items }) => (

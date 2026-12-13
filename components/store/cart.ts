@@ -44,6 +44,7 @@ interface CartState {
 
     /* Actions */
     fetchCart: () => Promise<void>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     addCartItem: (values: any) => Promise<void>;
     removeCartItem: (id: number) => Promise<void>;
     updateCartItem: (id: number, values: { productItemId?: number; ingredients?: number[]; quantity?: number }) => Promise<void>;
@@ -88,6 +89,7 @@ export const useCartStore = create<CartState>((set, get) => ({
         }
     },
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     addCartItem: async (values: any) => {
         try {
             set({ addingItem: true, error: false });

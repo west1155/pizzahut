@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
         // Find an item that has EXACTLY the same ingredients
         const findCartItem = cartItems.find((item) => {
             const itemIngredientIds = item.ingredients.map((i) => i.id).sort((a: number, b: number) => a - b);
-            const inputIngredientIds = (ingredients || []).map((id: any) => Number(id)).sort((a: number, b: number) => a - b);
+            const inputIngredientIds = (ingredients || []).map((id: number) => Number(id)).sort((a: number, b: number) => a - b);
 
             return itemIngredientIds.length === inputIngredientIds.length &&
                 itemIngredientIds.every((id, index) => id === inputIngredientIds[index]);

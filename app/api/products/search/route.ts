@@ -9,7 +9,6 @@ export async function GET(req: NextRequest) {
             where: {
                 name: {
                     contains: query,
-                    mode: 'insensitive',
                 },
             },
             take: 5,

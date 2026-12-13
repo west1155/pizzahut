@@ -44,7 +44,7 @@ export const LoginForm: React.FC<Props> = ({ onSuccess, onSwitchToRegister }) =>
 
             toast.success('Successfully logged in!', { icon: '🔑' });
             onSuccess?.(data.email.split('@')[0]);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Error [LOGIN]', error);
             toast.error('Invalid email or password');
         }
